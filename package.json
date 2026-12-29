@@ -1,0 +1,14 @@
+{
+  "name": "tubescript-free-youtube-transcript",
+  "version": "1.0.0",
+  "description": "Free YouTube to Transcript web app with timestamp-synced player, section removal, exports, translation, and AI prompt library. Zero paid API keys required.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

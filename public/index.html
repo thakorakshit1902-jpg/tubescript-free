@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeScript — Free YouTube Video, Playlist & Channel Transcripts</title>
+  <meta name="description" content="Fast, clean, 100% free YouTube Video, Playlist & Channel transcript extractor with 1-click ZIP download, synced player, local summaries, translation, and AI prompts." />
+  <meta name="keywords" content="youtube to transcript, youtube playlist to transcript, youtube channel to transcript, youtube transcript zip download, youtube to srt, free transcript generator" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://tubescript-free.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TubeScript — Free YouTube Video, Playlist & Channel Transcripts" />
+  <meta property="og:description" content="Extract transcripts from any YouTube Video, Playlist, or Channel in one click. Download everything inside a single .ZIP — 100% free." />
+  <meta property="og:url" content="https://tubescript-free.vercel.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TubeScript — Free YouTube Video, Playlist & Channel Transcripts" />
+  <meta name="twitter:description" content="Extract transcripts from any YouTube Video, Playlist, or Channel with 1-click .ZIP download, local summaries & 20+ language translation." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "TubeScript.free",
+        "url": "https://tubescript-free.vercel.app/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free YouTube Video, Playlist, and Channel transcript extractor with 1-click ZIP download, synced player, local TL;DR summaries, translation, and TXT/MD/SRT/VTT exports."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is TubeScript really 100% free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Zero paid API keys, zero database, and ZIP creation, summaries, and history run directly in your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I download an entire YouTube playlist or channel as a ZIP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Paste any public YouTube playlist or @channel URL, select the videos you want, click Extract Selected, and download all transcripts in one tidy .ZIP file with an index."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What formats can I export transcripts to?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can export single videos to TXT, Markdown (.MD), SRT, VTT, and JSON, or export entire playlists and channels as a .ZIP bundle."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <button id="menuToggle" class="icon-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#hero" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+          </span>
+          <span class="brand-text">TubeScript<span class="brand-tld">.free</span></span>
+        </a>
+        <nav class="nav-links-desktop">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#ai-tools">AI Prompts</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div id="dropdownMenu" class="dropdown-menu" hidden>
+          <a href="#workspace">Transcript Viewer</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#ai-tools">AI Prompts</a>
+          <a href="#faq">FAQ</a>
+          <button type="button" class="dropdown-action" id="openPasteModalMenu">Import SRT / VTT</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button id="themeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button id="openPasteModalNav" class="nav-pill-btn" title="Paste transcript or upload .SRT / .VTT">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Import SRT</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Original Modern Hero -->
+  <section id="hero" class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="dot-live"></span>
+        <span>100% Free · No Login · 1-Click .ZIP Export</span>
+      </div>
+
+      <h1 class="hero-title">Turn any YouTube <span class="gradient-text">Video, Playlist or Channel</span> into clean text.</h1>
+      <p class="hero-subtitle">
+        Instant timestamped transcripts, batch <strong>.ZIP downloads</strong>, local summaries, translation, and Notion-ready Markdown — fast and completely free.
+      </p>
+
+      <!-- Smart Mode Tabs -->
+      <div class="mode-tabs" role="tablist" aria-label="Extraction mode">
+        <button type="button" class="mode-tab active" data-mode="video">🎬 Video</button>
+        <button type="button" class="mode-tab" data-mode="playlist">📚 Playlist</button>
+        <button type="button" class="mode-tab" data-mode="channel">📺 Channel</button>
+      </div>
+
+      <form id="heroForm" class="url-form" autocomplete="off">
+        <input
+          id="heroUrlInput"
+          type="text"
+          class="url-input"
+          placeholder="Paste YouTube video link (youtube.com/watch?v=...)"
+          aria-label="YouTube Video, Playlist, or Channel URL"
+          required
+        />
+        <button type="button" id="pasteQuickBtn" class="paste-quick-btn" title="Paste link from clipboard & extract">Paste</button>
+        <button type="submit" class="cta-btn" id="heroSubmitBtn">
+          <span class="btn-label">Extract Free</span>
+          <span class="btn-spinner" hidden></span>
+        </button>
+      </form>
+
+      <div class="quick-strip">
+        <span class="quick-label">Try:</span>
+        <button type="button" class="sample-card" data-video="jNQXAC9IVRw">▶ Me at the zoo</button>
+        <button type="button" class="sample-card" data-video="aqz-KE-bpKQ">▶ Big Buck Bunny</button>
+        <button type="button" class="sample-card" id="openPasteModalHero">📄 Upload SRT / VTT</button>
+      </div>
+
+      <!-- Recent History -->
+      <div id="historyBar" class="history-bar" hidden>
+        <span class="history-label">Recent:</span>
+        <div id="historyList" class="history-list"></div>
+        <button type="button" id="clearHistoryBtn" class="history-clear" title="Clear history">Clear</button>
+      </div>
+
+      <div id="heroError" class="error-banner" hidden></div>
+
+      <div class="hero-highlights">
+        <div class="highlight-item">⚡ Instant Cache</div>
+        <div class="highlight-item">📦 Batch .ZIP Download</div>
+        <div class="highlight-item">🌐 20+ Languages</div>
+        <div class="highlight-item">🧠 Free Local Summary</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skeleton Loader -->
+  <section id="loadingSkeleton" class="workspace-section" hidden>
+    <div class="container">
+      <div class="skeleton-grid">
+        <div class="skel skel-player"></div>
+        <div class="skel-col">
+          <div class="skel skel-line lg"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line md"></div>
+          <div class="skel skel-line"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playlist / Channel Batch Extractor -->
+  <section id="playlistWorkspace" class="workspace-section" hidden>
+    <div class="container">
+      <div class="workspace-header">
+        <div>
+          <div class="badge-row">
+            <span class="pill-badge pill-coral">Batch Extractor</span>
+            <span id="playlistCountBadge" class="pill-badge pill-slate">0 videos</span>
+          </div>
+          <h2 id="playlistTitle" class="video-title">Playlist Title</h2>
+          <p id="playlistMeta" class="video-meta">Select videos below to extract all transcripts in one batch.</p>
+        </div>
+        <div class="workspace-header-actions">
+          <button type="button" class="btn-secondary" id="playlistSelectAllBtn">Select All</button>
+          <button type="button" class="btn-secondary" id="playlistClearBtn">Deselect</button>
+          <button type="button" class="cta-btn" id="playlistExtractBtn">Extract Selected</button>
+        </div>
+      </div>
+
+      <div id="playlistProgressWrap" class="playlist-progress-card" hidden>
+        <div class="progress-head">
+          <span id="playlistProgressText">Extracting 0 / 0...</span>
+          <div class="action-group">
+            <button type="button" class="btn-tool btn-accent" id="exportPlaylistZipBtn" disabled title="Download every video as its own file inside one .ZIP">📦 Download .ZIP</button>
+            <button type="button" class="btn-tool btn-dark" id="exportPlaylistTxtBtn" disabled>All .TXT</button>
+            <button type="button" class="btn-tool" id="exportPlaylistMdBtn" disabled>All .MD</button>
+            <button type="button" class="btn-tool" id="exportPlaylistJsonBtn" disabled>All .JSON</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="playlistProgressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="playlistGrid" class="playlist-grid"></div>
+    </div>
+  </section>
+
+  <!-- Interactive Transcript Workspace -->
+  <section id="workspace" class="workspace-section" hidden>
+    <div class="container">
+      <div class="workspace-header">
+        <div>
+          <div class="badge-row">
+            <span class="pill-badge pill-mint">Live Transcript</span>
+            <span id="speedBadge" class="pill-badge pill-slate" hidden>Loaded in 0ms</span>
+          </div>
+          <h2 id="videoTitle" class="video-title">Video Title</h2>
+          <p id="videoMeta" class="video-meta">Channel · 0 words · 0 min read</p>
+        </div>
+        <div class="workspace-header-actions">
+          <button type="button" class="btn-secondary" id="shareLinkBtn">Share Link</button>
+          <button type="button" class="btn-secondary" id="backToTopSearch">New URL</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <aside class="player-column">
+          <div class="player-card">
+            <div class="player-aspect">
+              <div id="ytPlayer"></div>
+              <div id="playerPlaceholder" class="player-placeholder" hidden>
+                <p>Uploaded / Pasted transcript mode (no YouTube video ID)</p>
+              </div>
+            </div>
+            <div class="player-footer">
+              <label class="toggle-chip">
+                <input type="checkbox" id="autoScrollToggle" checked />
+                <span>Auto-scroll</span>
+              </label>
+              <a id="openOnYoutube" href="#" target="_blank" rel="noopener" class="yt-link">Open on YouTube ↗</a>
+            </div>
+          </div>
+
+          <div class="insights-card">
+            <div class="ai-card-head">
+              <h3>Instant Insights</h3>
+              <span class="mini-tag mini-mint">Free · Local</span>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box"><span class="stat-val" id="statWords">0</span><span class="stat-lbl">Words</span></div>
+              <div class="stat-box"><span class="stat-val" id="statReadTime">0m</span><span class="stat-lbl">Read time</span></div>
+              <div class="stat-box"><span class="stat-val" id="statWpm">—</span><span class="stat-lbl">Pace (WPM)</span></div>
+            </div>
+            <p id="localSummary" class="local-summary">Load a video to see an instant extractive TL;DR summary.</p>
+            <div class="keyword-wrap">
+              <span class="kw-label">Top Keywords (click to filter):</span>
+              <div id="keywordChips" class="keyword-chips"></div>
+            </div>
+          </div>
+
+          <div class="ai-prompt-card">
+            <div class="ai-card-head">
+              <h3>Free AI Prompts</h3>
+              <span class="mini-tag">1-Click Copy</span>
+            </div>
+            <p class="ai-card-sub">Copies prompt + transcript to paste in ChatGPT, Gemini, or Claude.</p>
+            <div class="prompt-grid" id="quickPromptGrid"></div>
+          </div>
+        </aside>
+
+        <div class="transcript-column">
+          <div class="toolbar-card">
+            <div class="toolbar-row">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" placeholder="Search in transcript... (press /)" />
+                <span id="searchCount" class="search-count" hidden>0</span>
+              </div>
+
+              <select id="languageSelect" class="tool-select" title="Caption language">
+                <option value="">Original</option>
+              </select>
+
+              <div class="translate-group">
+                <select id="translateSelect" class="tool-select" title="Translate transcript">
+                  <option value="">Translate...</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="en">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="pt">Portuguese</option>
+                  <option value="it">Italian</option>
+                  <option value="ru">Russian</option>
+                  <option value="ja">Japanese</option>
+                  <option value="ko">Korean</option>
+                  <option value="zh-CN">Chinese</option>
+                  <option value="ar">Arabic</option>
+                  <option value="bn">Bengali</option>
+                  <option value="ta">Tamil</option>
+                  <option value="te">Telugu</option>
+                  <option value="mr">Marathi</option>
+                  <option value="gu">Gujarati</option>
+                  <option value="pa">Punjabi</option>
+                  <option value="ur">Urdu</option>
+                  <option value="tr">Turkish</option>
+                  <option value="id">Indonesian</option>
+                </select>
+                <button type="button" id="translateBtn" class="btn-tool btn-accent">Translate</button>
+              </div>
+            </div>
+
+            <div class="toolbar-row toolbar-actions">
+              <div class="action-group">
+                <button type="button" id="copyBtn" class="btn-tool btn-dark">Copy Text</button>
+                <button type="button" id="downloadTxtBtn" class="btn-tool">.TXT</button>
+                <button type="button" id="downloadMdBtn" class="btn-tool">.MD</button>
+                <button type="button" id="downloadSrtBtn" class="btn-tool">.SRT</button>
+                <button type="button" id="downloadVttBtn" class="btn-tool">.VTT</button>
+                <button type="button" id="downloadJsonBtn" class="btn-tool">.JSON</button>
+              </div>
+
+              <div class="action-group">
+                <button type="button" id="toggleTimestampsBtn" class="btn-tool active">Timestamps</button>
+                <button type="button" id="toggleViewBtn" class="btn-tool">Paragraph</button>
+                <button type="button" id="editModeBtn" class="btn-tool">Trim Mode</button>
+                <button type="button" id="cleanNoiseBtn" class="btn-tool">Clean Noise</button>
+                <button type="button" id="restoreBtn" class="btn-tool" hidden>Restore All</button>
+              </div>
+            </div>
+
+            <div id="trimBanner" class="trim-banner" hidden>
+              <span><strong>Trim Mode active:</strong> Click ✕ to hide filler/sponsors, or double-click any line to edit.</span>
+              <span id="removedCount">0 hidden</span>
+            </div>
+          </div>
+
+          <div id="transcriptBody" class="transcript-body"></div>
+          <p class="transcript-hint">Tip: Click a line to seek · Double-click to edit text · Hover for timestamp link.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Clean Sections -->
+  <main>
+    <section id="features" class="section">
+      <div class="container">
+        <div class="center-header">
+          <span class="pill-badge pill-coral">Built for Speed</span>
+          <h2>One tool for Videos, Playlists &amp; Channels</h2>
+          <p class="section-lead">Client-side ZIP packaging, instant caching, and zero account friction.</p>
+        </div>
+        <div class="feature-cards">
+          <article class="feature-card">
+            <div class="feat-icon">🎬</div>
+            <h3>Video, Playlist &amp; Channel</h3>
+            <p>Switch tabs or paste any YouTube URL — single videos, full playlists, or entire <code>@channel</code> uploads work automatically.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feat-icon">📦</div>
+            <h3>1-Click Client-Side .ZIP</h3>
+            <p>Extract 10, 30, or 50 videos and download them together in one tidy <code>.ZIP</code> with an indexed <code>00-INDEX.md</code>.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feat-icon">⚡</div>
+            <h3>Local Insights &amp; Editing</h3>
+            <p>Free extractive TL;DR summaries, clickable keywords, inline typo editing, noise cleanup, and 20+ language translation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <span class="pill-badge pill-mint">Workflow</span>
+        <h2>Fast 3-Step Extraction</h2>
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num">1</span>
+            <h3>Choose Mode &amp; Paste</h3>
+            <p>Pick Video, Playlist, or Channel and hit the quick <strong>Paste</strong> button.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">2</span>
+            <h3>Review or Batch Select</h3>
+            <p>Read side-by-side with the player, or check the videos you want from a playlist/channel.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">3</span>
+            <h3>Export .ZIP / .MD / .SRT</h3>
+            <p>Download everything in one <code>.ZIP</code>, copy AI prompts, or export Notion-ready Markdown.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="ai-tools" class="section">
+      <div class="container">
+        <span class="pill-badge pill-coral">AI Ready</span>
+        <h2>9 Built-in Free AI Prompt Templates</h2>
+        <div class="workflow-grid">
+          <div class="workflow-item"><strong>1. Executive Summary</strong><span>Short TL;DR + main points</span></div>
+          <div class="workflow-item"><strong>2. Study Notes</strong><span>Clean headings &amp; bullets</span></div>
+          <div class="workflow-item"><strong>3. Key Takeaways</strong><span>Actionable insights</span></div>
+          <div class="workflow-item"><strong>4. Cornell Notes</strong><span>Cues, notes &amp; summary</span></div>
+          <div class="workflow-item"><strong>5. Quiz &amp; Flashcards</strong><span>Active recall Q&amp;A</span></div>
+          <div class="workflow-item"><strong>6. Notable Quotes</strong><span>Best verbatim moments</span></div>
+          <div class="workflow-item"><strong>7. X Thread</strong><span>Hook + numbered tweets</span></div>
+          <div class="workflow-item"><strong>8. LinkedIn Post</strong><span>Crisp takeaway post</span></div>
+          <div class="workflow-item"><strong>9. Blog Draft</strong><span>SEO article outline</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt">
+      <div class="container narrow">
+        <div class="center-header">
+          <span class="pill-badge pill-slate">FAQ</span>
+          <h2>Common Questions</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is TubeScript really 100% free?</summary>
+            <p>Yes. Zero paid API keys, zero database, and ZIP/summaries/history run right inside your browser. Deploy free on Vercel anytime.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does Playlist &amp; Channel .ZIP work?</summary>
+            <p>After selecting videos and clicking <strong>Extract Selected</strong>, the <strong>Download .ZIP</strong> button bundles every transcript as its own <code>.txt</code> file plus a <code>00-INDEX.md</code> right in your browser.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What if a video has no captions?</summary>
+            <p>Click <strong>Import SRT</strong> in the navbar to upload any <code>.SRT</code>, <code>.VTT</code>, or <code>.TXT</code> file and still use search, summaries, and exports.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>TubeScript.free</strong>
+        <p>Original open-source workspace for YouTube Video, Playlist &amp; Channel transcripts.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">Top</a>
+        <a href="#features">Features</a>
+        <a href="#ai-tools">AI Prompts</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden secondary form kept for backward compatibility -->
+  <form id="secondaryForm" hidden><input id="secondaryUrlInput" type="text" /></form>
+
+  <!-- Import / Paste Modal -->
+  <div id="pasteModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+      <div class="modal-head">
+        <h3 id="pasteModalTitle">Paste Transcript or Upload .SRT / .VTT</h3>
+        <button type="button" class="icon-btn" id="closePasteModal" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">Use this offline or when a video doesn't have public captions.</p>
+      <div class="modal-upload">
+        <label class="file-btn">
+          <input type="file" id="srtFileInput" accept=".srt,.vtt,.txt" hidden />
+          Choose .SRT / .VTT / .TXT
+        </label>
+        <input type="text" id="pasteTitleInput" class="modal-input" placeholder="Optional title" />
+      </div>
+      <textarea id="pasteTextarea" class="modal-textarea" placeholder="Paste SRT, VTT, or plain text transcript here..."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelPasteModal">Cancel</button>
+        <button type="button" class="cta-btn" id="loadPasteBtn">Load Transcript</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
