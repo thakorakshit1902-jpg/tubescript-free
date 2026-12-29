@@ -1,14 +1,9 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/api/transcript", "destination": "/api/transcript" },
-    { "source": "/api/translate", "destination": "/api/translate" },
-    { "source": "/api/playlist", "destination": "/api/playlist" },
-    { "source": "/api/channel", "destination": "/api/channel" },
-    { "source": "/youtube-playlist-to-transcript", "destination": "/public/index.html" },
-    { "source": "/youtube-channel-to-transcript", "destination": "/public/index.html" },
-    { "source": "/youtube-transcript-zip-downloader", "destination": "/public/index.html" },
-    { "source": "/youtube-to-srt-converter", "destination": "/public/index.html" },
-    { "source": "/(.*)", "destination": "/public/$1" }
+    { "source": "/youtube-playlist-to-transcript", "destination": "/index.html" },
+    { "source": "/youtube-channel-to-transcript", "destination": "/index.html" },
+    { "source": "/youtube-transcript-zip-downloader", "destination": "/index.html" },
+    { "source": "/youtube-to-srt-converter", "destination": "/index.html" }
   ]
 }
