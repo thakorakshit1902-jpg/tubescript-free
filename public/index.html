@@ -140,6 +140,7 @@
         <button type="button" class="mode-tab active" data-mode="video">🎬 Video</button>
         <button type="button" class="mode-tab" data-mode="playlist">📚 Playlist</button>
         <button type="button" class="mode-tab" data-mode="channel">📺 Channel</button>
+        <button type="button" class="mode-tab" data-mode="multi">📋 Multi-Link</button>
       </div>
 
       <form id="heroForm" class="url-form" autocomplete="off">
@@ -222,7 +223,18 @@
         <div class="progress-head">
           <span id="playlistProgressText">Extracting 0 / 0...</span>
           <div class="action-group">
-            <button type="button" class="btn-tool btn-accent" id="exportPlaylistZipBtn" disabled title="Download every video as its own file inside one .ZIP">📦 Download .ZIP</button>
+            <select id="zipFormatSelect" class="tool-select" title="File format inside ZIP">
+              <option value="txt">ZIP Format: .TXT</option>
+              <option value="md">ZIP Format: .MD</option>
+              <option value="srt">ZIP Format: .SRT</option>
+              <option value="vtt">ZIP Format: .VTT</option>
+              <option value="json">ZIP Format: .JSON</option>
+            </select>
+            <select id="zipTsSelect" class="tool-select" title="Timestamps mode for TXT/MD in ZIP">
+              <option value="both">Timestamps: On</option>
+              <option value="off">Timestamps: Off</option>
+            </select>
+            <button type="button" class="btn-tool btn-accent" id="exportPlaylistZipBtn" disabled title="Download transcripts/ + manifest.csv + manifest.json + README.txt in one .ZIP">📦 Download .ZIP</button>
             <button type="button" class="btn-tool btn-dark" id="exportPlaylistTxtBtn" disabled>All .TXT</button>
             <button type="button" class="btn-tool" id="exportPlaylistMdBtn" disabled>All .MD</button>
             <button type="button" class="btn-tool" id="exportPlaylistJsonBtn" disabled>All .JSON</button>

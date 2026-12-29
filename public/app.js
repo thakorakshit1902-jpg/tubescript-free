@@ -559,11 +559,12 @@
   el.quickPromptGrid.innerHTML = AI_PROMPTS.map((p, i) => `<button type="button" class="prompt-btn" data-prompt-idx="${i}">${escapeHtml(p.label)}</button>`).join('');
   renderHistory();
 
-  // Smart Mode Tabs (Video / Playlist / Channel)
+  // Smart Mode Tabs (Video / Playlist / Channel / Multi-Link)
   const modePlaceholders = {
     video: 'Paste YouTube video link (youtube.com/watch?v=...)',
     playlist: 'Paste YouTube playlist link (youtube.com/playlist?list=...)',
     channel: 'Paste YouTube channel link or @handle (e.g. @mkbhd)',
+    multi: 'Paste multiple YouTube links separated by spaces or commas...',
   };
   function setActiveModeTab(mode) {
     document.querySelectorAll('.mode-tab').forEach((t) => {
@@ -615,10 +616,54 @@
     setActiveModeTab(activeRoute.mode);
   }
 
-  // Smart universal dispatcher: works even if user pastes a Channel on the Video tab
+  // Smart universal dispatcher: handles single video, playlist, channel, AND multi-link lists
+  function extractAllVideoIdsFromText(raw) {
+    const matches = [];
+    const seen = new Set();
+    const tokens = String(raw || '').split(/[\s,]+/).map((t) => t.trim()).filter(Boolean);
+    for (const t of tokens) {
+      let id = null;
+      if (/^[a-zA-Z0-9_-]{11}$/.test(t)) id = t;
+      else {
+        const m = t.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+        if (m) id = m[1];
+      }
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        matches.push(id);
+      }
+    }
+    return matches;
+  }
+
   function smartDispatch(rawInput) {
     const val = String(rawInput || '').trim();
     if (!val) return;
+    const multiIds = extractAllVideoIdsFromText(val);
+    if (multiIds.length >= 2) {
+      setActiveModeTab('multi');
+      plState.playlistId = 'custom-list';
+      plState.title = `Custom Batch (${multiIds.length} videos)`;
+      plState.author = 'Multi-Link List';
+      plState.videos = multiIds.map((id, i) => ({
+        videoId: id,
+        title: `Video #${i + 1} (${id})`,
+        author: '',
+        duration: '',
+        thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+        selected: true,
+        status: 'pending',
+        segments: [],
+      }));
+      el.workspace.hidden = true;
+      el.loadingSkeleton.hidden = true;
+      el.playlistWorkspace.hidden = false;
+      el.playlistProgressWrap.hidden = true;
+      renderPlaylist();
+      el.playlistWorkspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Loaded ${multiIds.length} links! Click Extract Selected.`);
+      return;
+    }
     if (isChannelInput(val)) {
       setActiveModeTab('channel');
       fetchChannel(val);
@@ -1196,21 +1241,77 @@
   }
 
   el.exportPlaylistZipBtn.addEventListener('click', () => {
-    const done = plState.videos.filter((v) => v.status === 'done');
+    const all = plState.videos;
+    const done = all.filter((v) => v.status === 'done');
     if (!done.length) return;
+
+    const fmt = ($('zipFormatSelect')?.value || 'txt').toLowerCase();
+    const withTs = ($('zipTsSelect')?.value || 'both') !== 'off';
+    const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    const manifestRows = [
+      'index,video_id,title,status,lines,url,error',
+      ...all.map((v, i) =>
+        [i + 1, v.videoId, csvEsc(v.title), v.status, v.segments.length, `https://www.youtube.com/watch?v=${v.videoId}`, csvEsc(v.error || '')].join(',')
+      ),
+    ];
 
     const files = [
       {
-        name: '00-INDEX.md',
-        content: `# ${plState.title}\n\nTotal extracted videos: ${done.length}\n\n` +
-          done.map((v, i) => `${i + 1}. **${v.title}** — https://www.youtube.com/watch?v=${v.videoId} (${v.segments.length} lines)`).join('\n'),
+        name: 'README.txt',
+        content: [
+          `TubeScript.free — Batch Transcript Archive`,
+          `Source: ${plState.title}`,
+          `Total Videos: ${all.length}`,
+          `Extracted Successfully: ${done.length}`,
+          `Failed / No Captions: ${all.filter((v) => v.status === 'error').length}`,
+          `Format: .${fmt.toUpperCase()} (${withTs ? 'timestamps ON' : 'timestamps OFF'})`,
+          ``,
+          `Folder Contents:`,
+          `- transcripts/   -> One .${fmt} file per extracted video`,
+          `- manifest.csv   -> Spreadsheet status report`,
+          `- manifest.json  -> Structured JSON report`,
+        ].join('\n'),
+      },
+      { name: 'manifest.csv', content: manifestRows.join('\n') },
+      {
+        name: 'manifest.json',
+        content: JSON.stringify({
+          title: plState.title,
+          playlistId: plState.playlistId,
+          format: fmt,
+          timestamps: withTs,
+          extractedCount: done.length,
+          totalCount: all.length,
+          videos: all.map((v, i) => ({
+            index: i + 1,
+            videoId: v.videoId,
+            title: v.title,
+            status: v.status,
+            lineCount: v.segments.length,
+            url: `https://www.youtube.com/watch?v=${v.videoId}`,
+            error: v.error || null,
+          })),
+        }, null, 2),
       },
       ...done.map((v, i) => {
-        const num = String(i + 1).padStart(2, '0');
-        const slug = (v.title || v.videoId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 45) || v.videoId;
-        const body = `${v.title}\nhttps://www.youtube.com/watch?v=${v.videoId}\n\n` +
-          v.segments.map((s) => `[${formatTime(s.start)}] ${s.text}`).join('\n');
-        return { name: `${num}-${slug}.txt`, content: body };
+        const num = String(i + 1).padStart(3, '0');
+        const slug = (v.title || v.videoId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || v.videoId;
+        let body = '';
+        if (fmt === 'srt') {
+          body = v.segments.map((s, idx) => `${idx + 1}\n${formatSrtTime(s.start, ',')} --> ${formatSrtTime(s.start + (s.duration || 2.5), ',')}\n${s.text}`).join('\n\n');
+        } else if (fmt === 'vtt') {
+          body = 'WEBVTT\n\n' + v.segments.map((s) => `${formatSrtTime(s.start, '.')} --> ${formatSrtTime(s.start + (s.duration || 2.5), '.')}\n${s.text}`).join('\n\n');
+        } else if (fmt === 'json') {
+          body = JSON.stringify({ videoId: v.videoId, title: v.title, url: `https://www.youtube.com/watch?v=${v.videoId}`, segments: v.segments }, null, 2);
+        } else if (fmt === 'md') {
+          body = `# ${v.title}\nSource: https://www.youtube.com/watch?v=${v.videoId}\n\n` +
+            v.segments.map((s) => withTs ? `- [${formatTime(s.start)}](https://youtu.be/${v.videoId}?t=${Math.floor(s.start)}) ${s.text}` : s.text).join(withTs ? '\n' : ' ');
+        } else {
+          body = `${v.title}\nhttps://www.youtube.com/watch?v=${v.videoId}\n\n` +
+            v.segments.map((s) => withTs ? `[${formatTime(s.start)}] ${s.text}` : s.text).join(withTs ? '\n' : ' ');
+        }
+        return { name: `transcripts/${num}-${slug}.${fmt}`, content: body };
       }),
     ];
 
@@ -1218,11 +1319,11 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${plSlug()}-transcripts.zip`;
+    a.download = `${plSlug()}-${fmt}-transcripts.zip`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(`Downloaded ${done.length} videos in 1 ZIP!`);
+    showToast(`Downloaded Pro .ZIP (${done.length} .${fmt.toUpperCase()} files + manifest)!`);
   });
 })();
