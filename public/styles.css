@@ -792,9 +792,10 @@ button, input, select, textarea { font-family: inherit; }
   .nav-links-desktop { display: none; }
 }
 @media (max-width: 600px) {
-  .url-form { flex-wrap: wrap; padding: 10px; }
-  .url-input { width: 100%; }
-  .cta-btn { flex: 1; }
+  .url-form { flex-wrap: wrap; padding: 10px; gap: 8px; }
+  .url-input { flex: 1 1 100%; width: 100%; padding: 10px 8px; }
+  .paste-quick-btn { flex: 0 0 auto; }
+  .cta-btn { flex: 1 1 auto; }
   .prompt-grid { grid-template-columns: repeat(2, 1fr); }
   .nav-pill-btn span { display: none; }
 }

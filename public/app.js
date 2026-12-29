@@ -206,7 +206,7 @@
 
   function setLoading(loading) {
     el.heroSubmitBtn.disabled = loading;
-    el.heroSubmitBtn.querySelector('.btn-label').textContent = loading ? 'Fetching...' : 'Get Free Transcript';
+    el.heroSubmitBtn.querySelector('.btn-label').textContent = loading ? 'Fetching...' : 'Extract Free';
     el.heroSubmitBtn.querySelector('.btn-spinner').hidden = !loading;
     el.loadingSkeleton.hidden = !loading;
     if (loading) el.workspace.hidden = true;
@@ -529,7 +529,7 @@
       showError(err.message || 'Failed to load transcript.');
     } finally {
       el.heroSubmitBtn.disabled = false;
-      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Get Free Transcript';
+      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Extract Free';
       el.heroSubmitBtn.querySelector('.btn-spinner').hidden = true;
     }
   }
@@ -968,7 +968,7 @@
       showError(err.message || 'Failed to load channel.');
     } finally {
       el.heroSubmitBtn.disabled = false;
-      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Get Free Transcript';
+      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Extract Free';
       el.heroSubmitBtn.querySelector('.btn-spinner').hidden = true;
     }
   }
@@ -1032,7 +1032,7 @@
       showError(err.message || 'Failed to load playlist.');
     } finally {
       el.heroSubmitBtn.disabled = false;
-      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Get Free Transcript';
+      el.heroSubmitBtn.querySelector('.btn-label').textContent = 'Extract Free';
       el.heroSubmitBtn.querySelector('.btn-spinner').hidden = true;
     }
   }
